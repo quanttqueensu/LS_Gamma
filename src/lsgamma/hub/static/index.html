@@ -27,7 +27,7 @@
 
 <main id="main" tabindex="-1">
 <section class="hero" id="about"><div class="gs-wrap hero-body">
-  <h1 class="hero-h1">Regime-switching gamma scalping.</h1>
+  <h1 class="hero-h1"><span class="nb">Long/Short</span> Gamma</h1>
   <p class="hero-lede">The L/S Gamma desk at QUANTT trades SPY options on a paper account. Every rule change is pre-registered and backtested first, and every result is published here, failures included.</p>
   <div class="hero-acts"><a class="gs-pill gs-pill-light" href="#desk">Live desk</a><a class="gs-pill gs-pill-outline" href="#experiments">Experiments</a></div>
 </div></section>
@@ -35,7 +35,7 @@
 <div class="strip" id="strip" hidden><div class="gs-wrap strip-row"><span class="strip-lab">Live book</span><span class="strip-em" id="strip-book"></span><span class="strip-name" id="strip-signal"></span><span class="strip-meta" id="strip-meta"></span><a class="strip-link" id="strip-link" href="#strategies">Live and shadow strategies <span aria-hidden="true">→</span></a></div></div>
 
 <section class="gs-sec" id="how"><div class="gs-wrap"><div class="panel">
-  <h2 class="gs-h2">How the desk trades.</h2>
+  <h2 class="gs-h2">How the Desk Trades</h2>
   <div class="about">
     <p>Each morning we forecast how much SPY will actually move and compare it with the volatility priced into its options.</p>
     <dl class="rules">
@@ -48,17 +48,17 @@
 </div></div></section>
 
 <section class="gs-sec" id="team"><div class="gs-wrap">
-  <div class="gs-headrow"><h2 class="gs-h2">The L/S Gamma team.</h2></div>
+  <div class="gs-headrow"><h2 class="gs-h2">The L/S Gamma Team</h2></div>
   <div class="team" id="team-grid"></div>
 </div></section>
 
 <section class="gs-sec" id="week"><div class="gs-wrap">
-  <div class="gs-headrow"><div class="head-text"><h2 class="gs-h2">This week.</h2><p class="sec-meta gs-meta" id="week-meta"></p></div></div>
+  <div class="gs-headrow"><div class="head-text"><h2 class="gs-h2">This Week</h2><p class="sec-meta gs-meta" id="week-meta"></p></div></div>
   <div class="wstats" id="week-stats"></div>
 </div></section>
 
 <section class="gs-sec" id="desk" hidden><div class="gs-wrap">
-  <div class="gs-headrow"><div class="head-text"><h2 class="gs-h2">Live desk.</h2><p class="sec-meta gs-meta" id="desk-meta"></p></div><a class="gs-pill gs-pill-ghost" id="to-strategies" href="#strategies" hidden>Live and shadow strategies <span aria-hidden="true">→</span></a></div>
+  <div class="gs-headrow"><div class="head-text"><h2 class="gs-h2">Live Desk</h2><p class="sec-meta gs-meta" id="desk-meta"></p></div><a class="gs-pill gs-pill-primary" id="to-strategies" href="#strategies" hidden>Live and shadow strategies <span aria-hidden="true">→</span></a></div>
   <div class="desk-stats" id="desk-stats"></div>
   <div class="gs-card desk-book"><h3 class="colh">Book P&amp;L</h3><p class="gs-meta book-note" id="book-note"></p><div id="book-chart"></div><div class="g-tip" id="b-tip" role="tooltip" hidden></div></div>
   <div class="desk-grid">
@@ -69,7 +69,7 @@
 
 <section class="gs-sec first" id="strategies" hidden><div class="gs-wrap">
   <a class="back" href="#desk"><span aria-hidden="true">←</span> Live desk</a>
-  <div class="gs-headrow"><div class="head-text"><h2 class="gs-h2">Live and shadow strategies.</h2><p class="sec-meta gs-meta" id="sh-meta"></p></div><span class="gs-tag" id="sh-tag"></span></div>
+  <div class="gs-headrow"><div class="head-text"><h2 class="gs-h2">Live and Shadow Strategies</h2><p class="sec-meta gs-meta" id="sh-meta"></p></div><span class="gs-tag" id="sh-tag"></span></div>
   <div class="desk-stats" id="sh-stats"></div>
   <div class="gs-card desk-book"><h3 class="colh">Book P&amp;L</h3><p class="gs-meta book-note" id="sh-note"></p><div id="sh-chart"></div><div class="skey" id="sh-key"></div><div class="g-tip" id="s-tip" role="tooltip" hidden></div></div>
   <div class="gs-card sbooks"><div class="slabels" aria-hidden="true"><span>Book</span><span>Days</span><span>Trades</span><span>P&amp;L</span><span>Max DD</span><span>Now</span><span></span></div><div id="sh-books"></div></div>
@@ -77,18 +77,18 @@
 </div></section>
 
 <section class="gs-sec" id="experiments"><div class="gs-wrap">
-  <div class="gs-headrow"><h2 class="gs-h2">Experiments.</h2></div>
+  <div class="gs-headrow"><h2 class="gs-h2">Experiments</h2></div>
   <div class="lib-tools">
     <input class="gs-input lib-search" id="exp-q" type="search" placeholder="Search experiments" aria-label="Search experiments" autocomplete="off">
     <div class="gs-segment chips" id="f-verdict"></div>
+    <p class="gs-meta lib-count" id="exp-count" aria-live="polite"></p>
   </div>
   <div class="filters"><div class="gs-segment chips" id="f-topic"></div></div>
-  <p class="gs-meta lib-count" id="exp-count" aria-live="polite"></p>
   <div id="cards"></div>
 </div></section>
 
 <section class="gs-sec" id="roadmap"><div class="gs-wrap">
-  <div class="gs-headrow"><h2 class="gs-h2">Roadmap.</h2><div class="gs-segment chips" id="f-view"></div></div>
+  <div class="gs-headrow"><h2 class="gs-h2">Roadmap</h2><div class="gs-segment chips" id="f-view"></div></div>
   <div class="filters">
     <div class="filter-group"><div class="gs-segment chips" id="f-tag"></div><div class="gs-segment chips" id="f-when"></div></div>
   </div>
@@ -96,13 +96,13 @@
   <div class="gs-card list-card" id="list-view" hidden></div>
   <div class="g-key gs-meta" id="g-key"></div>
   <div id="ideas-block">
-    <div class="subhead"><h3 class="gs-h3">Ideas.</h3><span class="gs-meta" id="ideas-meta"></span></div>
+    <div class="subhead"><h3 class="gs-h3">Ideas</h3><span class="gs-meta" id="ideas-meta"></span></div>
     <div id="ideas"></div>
   </div>
 </div></section>
 
 <section class="gs-sec" id="library"><div class="gs-wrap">
-  <div class="gs-headrow"><h2 class="gs-h2">Library.</h2></div>
+  <div class="gs-headrow"><h2 class="gs-h2">Library</h2></div>
   <div class="lib-tools">
     <input class="gs-input lib-search" id="lib-q" type="search" placeholder="Search titles" aria-label="Search the library" autocomplete="off">
     <div class="gs-segment chips" id="f-kind"></div>

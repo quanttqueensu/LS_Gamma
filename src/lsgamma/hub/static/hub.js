@@ -30,6 +30,8 @@ const date = s => { const [y, m, d] = s.split("-").map(Number); return new Date(
 const days = (a, b) => Math.round((b - a) / DAY);
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const cap = s => s && s[0].toUpperCase() + s.slice(1);
+// a minus stays with its number
+const glue = s => s.replace(/−(?=[$\d])/g, "−\u2060");
 // "a · b · c" that only wraps at the dots
 const dots = (...parts) => parts.filter(Boolean).map((p, i, a) => `<span class="nb">${p}${i < a.length - 1 ? " ·" : ""}</span>`).join(" ");
 const statHtml = ([n, ...l]) => `<div class="dstat"><div class="dnum">${esc(n)}</div><div class="gs-meta">${dots(...l.filter(Boolean).map(esc))}</div></div>`;
@@ -113,10 +115,10 @@ function cardHtml(c) {
   const search = [c.id.slice(11), c.title, c.topicLabel, VERDICTS[c.verdict], c.detail, c.owner].join(" ").toLowerCase();
   return `<article class="xrow" id="card-${c.id}" data-id="${c.id}" data-topic="${c.topic}" data-verdict="${c.verdict}" data-search="${esc(search)}">
     <button class="xhead" type="button" aria-expanded="false" aria-controls="body-${c.id}">
+      <span class="xwhen"><span class="ldate">${when}</span><span class="hyp">${esc(c.id.slice(11))}</span></span>
+      <span class="xmain"><span class="xname">${esc(c.title)}</span>
+        <span class="xfind">${resultPill(c.verdict)}${c.detail ? `<span class="xdetail">${glue(esc(c.detail))}</span>` : ""}</span></span>
       ${topicChip(c.topic, c.topicLabel)}
-      <span class="xmain"><span class="xname">${esc(c.title)}</span><span class="hyp">${esc(c.id.slice(11))}</span></span>
-      <span class="ldate">${when}</span>
-      ${resultPill(c.verdict)}
       <span class="chev" aria-hidden="true">›</span>
     </button>
     <div class="xbody" id="body-${c.id}" hidden></div>
@@ -140,7 +142,7 @@ function paneHtml(c, tab) {
   if (tab === "trials") return trialsHtml(c);
   if (tab === "charts") return `<div class="figs">${c.figures.map((f, i) =>
     `<button class="fig" type="button" data-fig="${i}"><img loading="lazy" src="${f.src}" alt="${esc(f.caption)}"><span class="gs-meta">${esc(f.caption)}</span></button>`).join("")}</div>`;
-  const foot = `<div class="pane-foot"><span class="gs-meta">The full write-up, compiled from LaTeX.</span><a class="gs-pill gs-pill-${EMBED ? "ghost" : "primary"}" href="${c.report}" target="_blank" rel="noopener">Open PDF</a></div>`;
+  const foot = `<div class="pane-foot"><span class="gs-meta">The full write-up, compiled from LaTeX.</span>${EMBED ? `<a href="${c.report}" target="_blank" rel="noopener">Open PDF ↗</a>` : `<a class="gs-pill gs-pill-primary" href="${c.report}" target="_blank" rel="noopener">Open PDF</a>`}</div>`;
   return EMBED ? `<iframe class="pdf" data-src="${c.report}#view=FitH&navpanes=0" title="Report PDF for ${esc(c.id)}"></iframe>${foot}` : foot;
 }
 
@@ -151,7 +153,6 @@ function bodyHtml(c) {
   const bits = [c.owner && esc(c.owner), n ? plural(n, "trial") : "no trials logged", c.figures.length && plural(c.figures.length, "chart"), c.report && "report"].filter(Boolean);
   return `<div class="xinfo"><ol class="stepper" aria-label="Lifecycle, ${done} of 7 stages">${STAGES.map((s, i) => `<li class="${c.stages[i] ? "done" : ""}">${s}</li>`).join("")}</ol>
       <div class="stage-text">${done} of 7 stages · ${STAGES[c.stages.lastIndexOf(true)]}</div><span class="gs-meta">${bits.join(" · ")}</span></div>
-    ${c.detail ? `<p class="xresult"><span class="lab">Result</span>${esc(cap(c.detail))}</p>` : ""}
     <div class="gs-segment chips tabs" role="tablist">${tabs.map(([k, l], i) =>
       `<button type="button" role="tab" data-tab="${k}" class="${i ? "" : "is-active"}" aria-selected="${!i}">${l}</button>`).join("")}</div>
     <div class="pane">${tabs.map(([k], i) => `<div data-pane="${k}" role="tabpanel"${i ? " hidden" : ""}>${paneHtml(c, k)}</div>`).join("")}</div>
@@ -188,6 +189,7 @@ function filterCards() {
       const c = byId[el.dataset.id];
       $(".xname", el).innerHTML = marked(c.title, words);
       $(".hyp", el).innerHTML = marked(c.id.slice(11), words);
+      if (c.detail) $(".xdetail", el).innerHTML = glue(marked(c.detail, words));
     }
   });
   const capped = !state.allCards && !words.length && match > CARD_LIMIT;
@@ -195,7 +197,7 @@ function filterCards() {
     : `${plural(match, "experiment")}${capped ? `, newest ${CARD_LIMIT} shown` : ""}`;
   $("#cards-empty").hidden = match > 0;
   $("#cards-more").hidden = !capped;
-  $("#cards-more button").textContent = `Show all ${match}`;
+  $("#cards-more button").textContent = `Show all ${match} →`;
 }
 
 function experimentFilters() {
@@ -209,7 +211,7 @@ function experimentFilters() {
 function experiments() {
   experimentFilters();
   $("#cards").innerHTML = D.cards.map(cardHtml).join("") + `<p class="gs-meta empty" id="cards-empty" hidden>No experiments match. Try fewer words or another filter.</p>
-    <div class="more" id="cards-more" hidden><button class="gs-pill gs-pill-ghost" type="button">Show all</button></div>`;
+    <div class="more" id="cards-more" hidden><button class="lmore" type="button">Show all</button></div>`;
   filterCards();
   $("#cards-more button").addEventListener("click", () => { state.allCards = true; filterCards(); });
   const q = $("#exp-q");
@@ -311,7 +313,7 @@ const today = new Date(); today.setHours(0, 0, 0, 0);
 const g0 = new Date(today); g0.setDate(g0.getDate() - ((g0.getDay() + 6) % 7) - 7 * BACK);
 const SPAN = 7 * (BACK + AHEAD);
 const ctx = document.createElement("canvas").getContext("2d");
-const textW = (s, weight) => { ctx.font = `${weight} 13px Inter, system-ui, sans-serif`; return ctx.measureText(s).width; };
+const textW = (s, weight) => { ctx.font = `${weight} 14px Inter, system-ui, sans-serif`; return ctx.measureText(s).width; };
 const isNext = it => it.status !== "done";
 const short = it => {
   if (it.short || it.title.length <= 34) return it.short || it.title;
@@ -425,7 +427,7 @@ function listView() {
         <td>${esc(it.owner || "—")}</td><td>${result}${statusText(it)}</td></tr>`);
     }
     if (cut.length < list.length) {
-      rows.push(`<tr class="more-row"><td colspan="6"><button class="gs-pill gs-pill-ghost" type="button" data-all-done>Show all ${list.length} done</button></td></tr>`);
+      rows.push(`<tr class="more-row"><td colspan="6"><button class="lmore" type="button" data-all-done>Show all ${list.length} done →</button></td></tr>`);
     }
   }
   $("#list-view").innerHTML = rows.length ? `<div class="list-scroll"><table class="ltable"><thead><tr><th>When</th><th>Item</th><th>Tag</th>
@@ -866,7 +868,7 @@ function fillsHtml(b) {
 function bookBody(b) {
   if (b.live) return `<div class="sgrid"><div class="pane">${positionHtml(b)}</div><div class="pane"><h3 class="colh">Paper account</h3>
     <p class="gs-meta">Real IBKR paper fills, before commissions, trading ${esc(liveBook() || "the current rules")}. The full view is on the live desk.</p>
-    <a class="gs-pill gs-pill-ghost" href="#desk">Open the live desk</a></div></div>`;
+    <a class="back" href="#desk">Open the live desk <span aria-hidden="true">→</span></a></div></div>`;
   if (b.error) return `<p class="gs-meta">This book failed to run: ${esc(b.error)}</p>`;
   const s = b.summary;
   const gaps = [`${plural(s.days, "day")}`, `${plural(s.hedges, "hedge order")}`, `fees ${money(s.fees)}`,

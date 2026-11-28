@@ -20,6 +20,8 @@ const RESULT = { passed: ["✓", "pass"], promoted: ["✓", "pass"], failed: ["�
 const state = { topic: "all", verdict: "all", tag: "all", when: "all", view: innerWidth <= 760 ? "list" : "timeline", kind: "all", allDocs: false, allCards: false, allDone: false, q: "", eq: "" };
 const DONE_LIMIT = 8;
 const PHONE = innerWidth <= 760;
+// phones and tablets cannot scroll an embedded PDF
+const EMBED = !PHONE && !matchMedia("(pointer: coarse)").matches;
 const CARD_LIMIT = PHONE ? 8 : 15;
 const topicChip = (key, label) => `<span class="kind c-${TOPIC_C[key] || "rv"}"><span class="dot"></span>${esc(label)}</span>`;
 const resultPill = v => `<span class="result r-${RESULT[v][1]}"><span class="ri" aria-hidden="true">${RESULT[v][0]}</span>${VERDICTS[v]}</span>`;
@@ -27,6 +29,24 @@ const resultPill = v => `<span class="result r-${RESULT[v][1]}"><span class="ri"
 const date = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const days = (a, b) => Math.round((b - a) / DAY);
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const cap = s => s && s[0].toUpperCase() + s.slice(1);
+// "a · b · c" that only wraps at the dots
+const dots = (...parts) => parts.filter(Boolean).map((p, i, a) => `<span class="nb">${p}${i < a.length - 1 ? " ·" : ""}</span>`).join(" ");
+const statHtml = ([n, ...l]) => `<div class="dstat"><div class="dnum">${esc(n)}</div><div class="gs-meta">${dots(...l.filter(Boolean).map(esc))}</div></div>`;
+
+/* side-scrolling rows: fade the edge hiding more */
+function hint(el) {
+  const set = () => {
+    el.classList.toggle("more-l", el.scrollLeft > 4);
+    el.classList.toggle("more-r", el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+  if (!el.dataset.hint) {
+    el.dataset.hint = "1";
+    el.addEventListener("scroll", set, { passive: true });
+    new ResizeObserver(set).observe(el);
+  }
+  set();
+}
 const money = v => v == null ? "—" : `${v < 0 ? "−\u2060" : ""}$${Math.round(Math.abs(v)).toLocaleString("en-US")}`;
 const fixed = (v, d = 2) => v == null ? "—" : `${v < 0 ? "−\u2060" : ""}${Math.abs(v).toFixed(d)}`;
 const href = l => /^(https?:|files\/)/.test(l) ? l : `${D.repo}/blob/main/${l}`;
@@ -35,6 +55,7 @@ const href = l => /^(https?:|files\/)/.test(l) ? l : `${D.repo}/blob/main/${l}`;
 function chips(el, options, active, pick) {
   el.innerHTML = options.map(([v, label, tag, n]) =>
     `<button type="button" data-v="${esc(v)}" class="${v === active ? "is-active" : ""}${tag ? ` c-${tag}` : ""}" aria-pressed="${v === active}">${tag ? `<span class="dot"></span>` : ""}${esc(label)}${n != null ? `<span class="n">${n}</span>` : ""}</button>`).join("");
+  hint(el);
   el.onclick = e => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -60,6 +81,12 @@ function chrome() {
   const nav = $("#nav"), hero = $("#about");
   const over = on => nav.classList.toggle("is-over-hero", on && !document.body.classList.contains("sub"));
   new IntersectionObserver(([e]) => over(e.isIntersecting), { rootMargin: "-80px 0px 0px 0px" }).observe(hero);
+  // underline the nav link of the section in view
+  const links = $$(".nav-links a[href^='#']");
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.hash === `#${e.target.id}` ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+  }), { rootMargin: "-45% 0px -55% 0px" });
+  $$("main > section[id]").forEach(el => spy.observe(el));
   const sha = D.build.commit.replace("-dirty", "");
   $("#built").innerHTML = `Built from <a href="${D.repo}/commit/${esc(sha)}" target="_blank" rel="noopener">${esc(D.build.commit)}</a> · ${esc(D.build.date)}`;
 }
@@ -103,8 +130,8 @@ function trialsHtml(c) {
     <td class="num">${t.win_rate == null ? "—" : `${Math.round(t.win_rate * 100)}%`}</td><td>${esc(t.run)} · ${esc(t.commit)}</td></tr>`).join("");
   const bare = c.trials.every(t => t.pnl == null);
   return `<p class="gs-meta" style="margin:0 0 14px">${plural(c.trials.length, "trial")} logged for this card, all shown.${bare ? " Forecast experiments log runs without P&L metrics." : " Window 2014-06-02 to 2024-12-31 unless noted on the card."}</p>
-    <table class="trials"><thead><tr><th>Variant</th><th class="num">Spread</th><th class="num">Net P&amp;L</th><th class="num">Sharpe</th><th class="num">Max DD</th>
-    <th class="num">ES 5%</th><th class="num">Trades</th><th class="num">Win</th><th>Run · commit</th></tr></thead><tbody>${rows}</tbody></table>`;
+    <div class="tscroll"><table class="trials"><thead><tr><th>Variant</th><th class="num">Spread</th><th class="num">Net P&amp;L</th><th class="num">Sharpe</th><th class="num">Max DD</th>
+    <th class="num">ES 5%</th><th class="num">Trades</th><th class="num">Win</th><th>Run · commit</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function paneHtml(c, tab) {
@@ -113,8 +140,8 @@ function paneHtml(c, tab) {
   if (tab === "trials") return trialsHtml(c);
   if (tab === "charts") return `<div class="figs">${c.figures.map((f, i) =>
     `<button class="fig" type="button" data-fig="${i}"><img loading="lazy" src="${f.src}" alt="${esc(f.caption)}"><span class="gs-meta">${esc(f.caption)}</span></button>`).join("")}</div>`;
-  return `<iframe class="pdf" data-src="${c.report}#view=FitH&navpanes=0" title="Report PDF for ${esc(c.id)}"></iframe>
-    <div class="pane-foot"><span class="gs-meta">The full write-up, compiled from LaTeX.</span><a class="gs-pill gs-pill-ghost" href="${c.report}" target="_blank" rel="noopener">Open PDF</a></div>`;
+  const foot = `<div class="pane-foot"><span class="gs-meta">The full write-up, compiled from LaTeX.</span><a class="gs-pill gs-pill-${EMBED ? "ghost" : "primary"}" href="${c.report}" target="_blank" rel="noopener">Open PDF</a></div>`;
+  return EMBED ? `<iframe class="pdf" data-src="${c.report}#view=FitH&navpanes=0" title="Report PDF for ${esc(c.id)}"></iframe>${foot}` : foot;
 }
 
 function bodyHtml(c) {
@@ -124,7 +151,7 @@ function bodyHtml(c) {
   const bits = [c.owner && esc(c.owner), n ? plural(n, "trial") : "no trials logged", c.figures.length && plural(c.figures.length, "chart"), c.report && "report"].filter(Boolean);
   return `<div class="xinfo"><ol class="stepper" aria-label="Lifecycle, ${done} of 7 stages">${STAGES.map((s, i) => `<li class="${c.stages[i] ? "done" : ""}">${s}</li>`).join("")}</ol>
       <div class="stage-text">${done} of 7 stages · ${STAGES[c.stages.lastIndexOf(true)]}</div><span class="gs-meta">${bits.join(" · ")}</span></div>
-    ${c.detail ? `<p class="xresult"><span class="lab">Result</span>${esc(c.detail)}</p>` : ""}
+    ${c.detail ? `<p class="xresult"><span class="lab">Result</span>${esc(cap(c.detail))}</p>` : ""}
     <div class="gs-segment chips tabs" role="tablist">${tabs.map(([k, l], i) =>
       `<button type="button" role="tab" data-tab="${k}" class="${i ? "" : "is-active"}" aria-selected="${!i}">${l}</button>`).join("")}</div>
     <div class="pane">${tabs.map(([k], i) => `<div data-pane="${k}" role="tabpanel"${i ? " hidden" : ""}>${paneHtml(c, k)}</div>`).join("")}</div>
@@ -138,6 +165,7 @@ function toggle(el, open) {
   body.hidden = !open;
   el.classList.toggle("open", open);
   btn.setAttribute("aria-expanded", open);
+  if (open) $$(".chips, .tscroll", body).forEach(hint);
 }
 
 function showTab(btn) {
@@ -222,7 +250,7 @@ const modal = $("#modal"), dialog = $("#dialog");
 let lastFocus = null, keys = null;
 
 function openModal(html, wide = false) {
-  lastFocus = document.activeElement;
+  if (modal.hidden) lastFocus = document.activeElement;
   dialog.className = `gs-dialog${wide ? " wide" : ""}`;
   dialog.innerHTML = html;
   modal.hidden = false;
@@ -249,15 +277,17 @@ document.addEventListener("keydown", e => {
   else if (keys) keys(e);
 });
 
-function lightbox(c, i) {
-  const f = c.figures[i];
-  openModal(`<h2 id="dlg-title">${esc(f.caption)}</h2><div class="gs-meta">${esc(c.id)} · ${i + 1} of ${c.figures.length}${c.figures.length > 1 ? " · ← → to step" : ""}</div>
+function lightbox(c, i, focus = "close") {
+  const f = c.figures[i], n = c.figures.length, at = k => k === focus ? " data-focus" : "";
+  const step = n > 1 ? `<button class="gs-pill gs-pill-ghost sq" type="button" data-step="-1" aria-label="Previous chart"${at("-1")}>←</button>
+    <button class="gs-pill gs-pill-ghost sq" type="button" data-step="1" aria-label="Next chart"${at("1")}>→</button>` : "";
+  openModal(`<h2 id="dlg-title">${esc(f.caption)}</h2><div class="gs-meta">${esc(c.id)} · ${i + 1} of ${n}</div>
     <img class="shot" src="${f.src}" alt="${esc(f.caption)}">
-    <div class="gs-actions"><button class="gs-pill gs-pill-ghost" type="button" data-close data-focus>Close</button></div>`, true);
-  keys = e => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (step) lightbox(c, (i + step + c.figures.length) % c.figures.length);
-  };
+    <div class="gs-actions">${step}<a class="gs-pill gs-pill-ghost" href="${f.src}" target="_blank" rel="noopener">Full size</a>
+      <button class="gs-pill gs-pill-ghost" type="button" data-close${at("close")}>Close</button></div>`, true);
+  const go = d => lightbox(c, (i + d + n) % n, String(d));
+  keys = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) go(d); };
+  $$("[data-step]", dialog).forEach(b => b.addEventListener("click", () => go(Number(b.dataset.step))));
 }
 
 const fullDay = s => date(s).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -328,7 +358,7 @@ function itemHtml(e, i, width) {
 function gantt() {
   const root = $("#gantt");
   root.className = "gantt";
-  const lab = innerWidth <= 760 ? 116 : 190;
+  const lab = innerWidth <= 760 ? 0 : 190;
   root.style.setProperty("--label", `${lab}px`);
   const width = Math.max(root.clientWidth, 960) - lab, px = width / SPAN;
   root.style.setProperty("--week", `${7 * px}px`);
@@ -358,6 +388,7 @@ function gantt() {
     <div class="g-today" style="left:${lab + at}px"><span>Today · ${day}</span></div>`;
   const sc = root.parentElement;
   sc.scrollLeft = Math.max(0, at - (sc.clientWidth - lab) * 0.55);
+  hint(sc);
 }
 
 function showTip(btn) {
@@ -469,12 +500,11 @@ const EXTERNAL = "Published research by outside authors, kept for reference. Not
 const GROUP_LIMIT = PHONE ? 4 : 10;
 
 function docCard(d, words) {
-  const when = d.kind === "Paper" ? "External" : d.date ? `${short_day(d.date)}, ${d.date.slice(0, 4)}` : "";
-  const kind = d.kind === "Paper" ? "Academic paper" : d.kind;
-  return `<a class="lcard" href="${esc(d.href)}" target="_blank" rel="noopener">
+  const when = d.kind !== "Paper" && d.date ? `${short_day(d.date)}, ${d.date.slice(0, 4)}` : "";
+  return `<a class="lcard" href="${esc(d.href)}" target="_blank" rel="noopener" title="${esc(d.title)}">
     <span class="lthumb">${d.thumb ? `<img src="${esc(d.thumb)}" alt="" loading="lazy">` : `<span class="lblank">PDF</span>`}</span>
     <span class="ltitle">${marked(d.title, words)}</span>
-    <span class="lmeta">${esc(kind)}${when ? ` · ${when}` : ""}</span></a>`;
+    ${when ? `<span class="lmeta">${when}</span>` : ""}</a>`;
 }
 
 function docGroup(kind, list, words, cut) {
@@ -611,14 +641,14 @@ function gauge(p) {
 function positionHtml(k) {
   const p = k.position;
   const trades = k.trades.map(t => `<tr><td>${short_day(t.date)}</td><td>${t.action === "open" ? "Open" : "Close"}</td>
-    <td>${esc(contract(t))}</td><td class="num">$${t.price}</td><td class="num">${t.action === "close" ? signed(t.pnl) : "—"}</td></tr>`).join("");
-  const table = k.trades.length ? `<table class="trials dtrades"><thead><tr><th>Date</th><th>Action</th><th>Contract</th><th class="num">Price</th>
-    <th class="num">P&amp;L</th></tr></thead><tbody>${trades}</tbody></table>` : `<p class="gs-meta">No trades yet.</p>`;
+    <td>${esc(cap(contract(t)))}</td><td class="num">$${t.price}</td><td class="num${t.action === "close" ? "" : " nil"}">${t.action === "close" ? signed(t.pnl) : "—"}</td></tr>`).join("");
+  const table = k.trades.length ? `<div class="tscroll"><table class="trials dtrades"><thead><tr><th>Date</th><th>Action</th><th>Contract</th><th class="num">Price</th>
+    <th class="num">P&amp;L</th></tr></thead><tbody>${trades}</tbody></table></div>` : `<p class="gs-meta">No trades yet.</p>`;
   const marked = p?.mark_ts ? new Date(p.mark_ts).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " ET" : "—";
   const head = p ? `<h3 class="colh">Open position</h3>
     <div class="pos-name">${esc(SIDE[p.side].split(" ")[0])} ${+p.strike} ${p.right === "P" ? "put" : "call"} · ${short_day(p.expiry)}</div>
-    <dl class="drows"><dt>Entry</dt><dd>$${p.entry_price} on ${short_day(p.entry_date)}</dd><dt>Size</dt><dd>${plural(p.qty, "contract")} · hedge ${p.hedge_shares > 0 ? "+" : "−"}${Math.abs(p.hedge_shares)} SPY</dd>
-      <dt>P&amp;L</dt><dd>option ${signed(p.option_pnl)} · hedge ${signed(p.hedge_pnl)} · <b>total\u00a0${signed(p.pnl)}</b></dd><dt>Marked</dt><dd>${marked}</dd></dl>
+    <dl class="drows"><dt>Entry</dt><dd>$${p.entry_price} on ${short_day(p.entry_date)}</dd><dt>Size</dt><dd>${dots(plural(p.qty, "contract"), `hedge ${p.hedge_shares > 0 ? "+" : "−"}${Math.abs(p.hedge_shares)} SPY`)}</dd>
+      <dt>P&amp;L</dt><dd>${dots(`option ${signed(p.option_pnl)}`, `hedge ${signed(p.hedge_pnl)}`, `<b>total ${signed(p.pnl)}</b>`)}</dd><dt>Marked</dt><dd>${marked}</dd></dl>
     ${gauge(p)}`
     : `<h3 class="colh">Open position</h3><div class="pos-name">Flat: no open position</div>`;
   return `${head}<h3 class="colh sub">Trades</h3>${table}<p class="gs-meta realized">Realized P&amp;L ${signed(k.realized)}</p>`;
@@ -634,7 +664,7 @@ function scale(vals, n = 4) {
   return { lo, hi, ticks };
 }
 
-const fitTicks = w => Math.max(2, Math.min(5, Math.floor(w / 84)));
+const fitTicks = w => Math.max(2, Math.min(5, Math.floor(w / 72)));
 
 function dateIdx(n, k = 5) {
   if (n <= 1) return [0];
@@ -649,22 +679,24 @@ function grid(ticks, y, L, W, R, fmt) {
 }
 
 function bookChart(B, W) {
-  const H = 260, L = 64, R = 78, T = 18, Bm = 34;
+  const narrow = W < 520, H = 260, L = narrow ? 58 : 64, R = narrow ? 14 : 78, T = narrow ? 38 : 18, Bm = 34;
   if (!B.length) return `<p class="gs-meta empty">No book history yet.</p>`;
   const vals = B.map(b => b.total ?? 0), sc = scale(vals);
   const x = i => L + (B.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (B.length - 1));
   const y = v => T + (sc.hi - v) * (H - T - Bm) / (sc.hi - sc.lo);
   const line = B.map((b, i) => `${x(i)},${y(b.total ?? 0)}`).join(" ");
   const area = `M${x(0)},${y(0)} L${line.replaceAll(" ", " L")} L${x(B.length - 1)},${y(0)} Z`;
-  const lastV = vals.at(-1);
+  const lastV = vals.at(-1), lx = x(B.length - 1), ly = y(lastV), tw = signed(lastV).length * 7.6 + 14;
+  // narrow charts: the tag sits above the plot
+  const tag = narrow ? [lx - tw + 5, 14] : [lx + 10, ly];
   return `<svg class="dchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Book P&L over ${B.length} days, now ${signed(lastV)}">
     <defs><linearGradient id="bfill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="gstop"/><stop offset="1" class="gstop end"/></linearGradient></defs>
     ${grid(sc.ticks, y, L, W, R, signed)}
     ${dateIdx(B.length, fitTicks(W - L - R)).map(i => `<text x="${x(i)}" y="${H - 10}" class="tick" text-anchor="${anchor(i, B.length)}">${short_day(B[i].date)}</text>`).join("")}
     <path d="${area}" class="barea"/>
     <polyline points="${line}" class="vline"/>
-    <circle cx="${x(B.length - 1)}" cy="${y(lastV)}" r="4.5" class="pt"/>
-    <g class="endtag" transform="translate(${x(B.length - 1) + 10},${y(lastV)})"><rect x="0" y="-11" width="${signed(lastV).length * 7.6 + 14}" height="22" rx="3"/><text x="7" y="4">${signed(lastV)}</text></g>
+    <circle cx="${lx}" cy="${ly}" r="4.5" class="pt"/>
+    <g class="endtag" transform="translate(${tag[0]},${tag[1]})"><rect x="0" y="-11" width="${tw}" height="22" rx="3"/><text x="7" y="4">${signed(lastV)}</text></g>
     ${B.map((b, i) => `<circle cx="${x(i)}" cy="${y(b.total ?? 0)}" r="12" class="hit" data-b="${i}" tabindex="0"/>`).join("")}
   </svg>`;
 }
@@ -719,14 +751,14 @@ function desk() {
   const last = k.signals.at(-1), p = k.position, r = k.rules, book = k.book || [];
   const total = book.at(-1)?.total ?? k.realized;
   const when = k.asof ? new Date(k.asof).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " ET" : "—";
-  $("#desk-meta").innerHTML = `Paper account${liveBook() ? ` · ${esc(liveBook())}` : ""} · updated ${esc(when)}${staleHtml(k.asof)}`;
+  $("#desk-meta").innerHTML = dots("Paper account", esc(liveBook()), `updated ${esc(when)}`) + staleHtml(k.asof);
   const tiles = [
-    [last ? SIDE[last.signal] : "—", last ? `${long_day(last.date)} · VRP ${pts(last.vrp)}` : "no signal yet"],
+    [last ? SIDE[last.signal] : "—", ...(last ? [long_day(last.date), `VRP ${pts(last.vrp)}`] : ["no signal yet"])],
     [last ? `${pct(last.iv)} vs ${pct(last.rv_forecast)}` : "—", "implied vol vs RV forecast"],
-    [p ? `${SIDE[p.side].split(" ")[0]} ${+p.strike} ${p.right === "P" ? "put" : "call"}` : "Flat", p ? `${short_day(p.expiry)} expiry · ${p.dte} DTE` : "no open position"],
-    [signed(total), `book P&L · realized ${signed(k.realized)} · open ${signed(p ? p.pnl : 0)}`],
+    [p ? `${SIDE[p.side].split(" ")[0]} ${+p.strike} ${p.right === "P" ? "put" : "call"}` : "Flat", ...(p ? [`${short_day(p.expiry)} expiry`, `${p.dte} DTE`] : ["no open position"])],
+    [signed(total), "book P&L", `realized ${signed(k.realized)}`, `open ${signed(p ? p.pnl : 0)}`],
   ];
-  $("#desk-stats").innerHTML = tiles.map(([n, l]) => `<div class="dstat"><div class="dnum">${esc(n)}</div><div class="gs-meta">${esc(l)}</div></div>`).join("");
+  $("#desk-stats").innerHTML = tiles.map(statHtml).join("");
   $("#book-note").textContent = book.length ? `Realized plus open P&L, option and hedge, since ${short_day(book[0].date)}. Days without a position count realized only.` : "";
   const draw = () => {
     $("#book-chart").innerHTML = bookChart(book, Math.max(300, Math.round($("#book-chart").clientWidth || 900)));
@@ -738,6 +770,7 @@ function desk() {
   $("#desk-rule-box").open = !PHONE;
   $("#desk-rule").textContent = deskRule(r);
   $("#desk-pos").innerHTML = positionHtml(k);
+  $$("#desk .tscroll").forEach(hint);
   $("#to-strategies").hidden = !D.shadow?.books?.length;
   hoverTip($(".desk-chart"), $("#d-tip"), el => {
     const s = k.signals[Number(el.dataset.s)];
@@ -805,8 +838,8 @@ function compareHtml(b) {
     ["Max drawdown", money(s.max_dd), e ? money(e.max_dd) : "—"],
   ];
   return `<h3 class="colh">Live vs backtest</h3>
-    <table class="trials scomp"><thead><tr><th></th><th class="num">Live, annualised</th><th class="num">Backtest, 1x</th></tr></thead>
-    <tbody>${rows.map(([k, l, r]) => `<tr><td>${k}</td><td class="num">${l}</td><td class="num">${r}</td></tr>`).join("")}</tbody></table>
+    <div class="tscroll"><table class="trials scomp"><thead><tr><th></th><th class="num">Live, annualised</th><th class="num">Backtest, 1x</th></tr></thead>
+    <tbody>${rows.map(([k, l, r]) => `<tr><td>${k}</td><td class="num">${l}</td><td class="num">${r}</td></tr>`).join("")}</tbody></table></div>
     <p class="gs-meta">${e ? `Backtest ${e.start.slice(0, 4)}–${e.end.slice(0, 4)} at 1x spreads, aggregates only.` : "No backtest on record."} Live figures use ${plural(n, "day")}, so they are noisy.</p>`;
 }
 
@@ -824,9 +857,9 @@ function fillsHtml(b) {
     .filter(([, s]) => s);
   if (!rows.length) return "";
   return `<h3 class="colh sub">Paper fills vs shadow quotes</h3>
-    <table class="trials sfills"><thead><tr><th>Date</th><th>Trade</th><th class="num">Paper</th><th class="num">Shadow</th><th class="num">Gap</th></tr></thead>
+    <div class="tscroll"><table class="trials sfills"><thead><tr><th>Date</th><th>Trade</th><th class="num">Paper</th><th class="num">Shadow</th><th class="num">Gap</th></tr></thead>
     <tbody>${rows.map(([t, s]) => `<tr><td>${short_day(t.date)}</td><td>${t.action === "open" ? "Open" : "Close"} ${t.side} ${+t.strike}${t.right}</td>
-      <td class="num">$${t.price}</td><td class="num">$${s.price}</td><td class="num">${t.price >= s.price ? "+" : ""}${fixed(t.price - s.price)}</td></tr>`).join("")}</tbody></table>
+      <td class="num">$${t.price}</td><td class="num">$${s.price}</td><td class="num">${t.price >= s.price ? "+" : ""}${fixed(t.price - s.price)}</td></tr>`).join("")}</tbody></table></div>
     <p class="gs-meta">Gap is the paper fill minus the shadow quote. The shadow book fills at the morning snapshot's quote; the paper account fills later, at IBKR's price.</p>`;
 }
 
@@ -839,7 +872,7 @@ function bookBody(b) {
   const gaps = [`${plural(s.days, "day")}`, `${plural(s.hedges, "hedge order")}`, `fees ${money(s.fees)}`,
     s.skipped && `${s.skipped} skipped`, s.no_delta && `${s.no_delta} hedges missed (no delta)`, s.no_mark && `${s.no_mark} unmarked`].filter(Boolean);
   return `<div class="sgrid"><div class="pane">${positionHtml(b)}${b.traded ? fillsHtml(b) : ""}</div>
-    <div class="pane">${compareHtml(b)}<h3 class="colh sub">Rules</h3><p class="gs-meta">${esc(rulesText(b.rules))}</p>
+    <div class="pane">${compareHtml(b)}<h3 class="colh sub">Rules</h3><p class="gs-meta">${esc(cap(rulesText(b.rules)))}</p>
     <p class="gs-meta">${esc(gaps.join(" · "))}</p></div></div>`;
 }
 
@@ -867,14 +900,14 @@ function strategies() {
   if (!sDrawn) {
     sDrawn = true;
     $("#sh-tag").textContent = `${plural(run.length, "book")} · since ${short_day(S.start)}`;
-    $("#sh-meta").textContent = `Shadow books trade on the morning snapshot · no orders sent · updated ${when}`;
+    $("#sh-meta").innerHTML = dots("Shadow books trade on the morning snapshot", "no orders sent", `updated ${esc(when)}`);
     const held = run.filter(b => b.position).length;
     $("#sh-stats").innerHTML = [
-      [String(run.length), `shadow books running${all.some(b => b.placeholder) ? " · 1 waiting" : ""}`],
+      [String(run.length), "shadow books running", all.some(b => b.placeholder) && "1 waiting"],
       [String(days), `snapshot days since ${short_day(S.start)}`],
       [signed(S.paper?.pnl), "paper account P&L"],
-      [String(held), `books holding a position`],
-    ].map(([n, l]) => `<div class="dstat"><div class="dnum">${esc(n)}</div><div class="gs-meta">${esc(l)}</div></div>`).join("");
+      [String(held), "books holding a position"],
+    ].map(statHtml).join("");
     $("#sh-note").textContent = days < S.min_days ? `Too early to compare P&L · ${days} of ${S.min_days} trading days.`
       : `Realized plus open P&L since ${short_day(S.start)}.`;
     $("#sh-key").innerHTML = drawn.map(b => `<span class="${b.live || b.traded ? "live" : ""}" data-k="${b.key}"><i style="--c:${b.color}"></i>${esc(b.name)}</span>`).join("");
@@ -891,7 +924,7 @@ function strategies() {
       const h = e.target.closest(".shead");
       if (!h || h.tagName !== "BUTTON") return;
       const el = h.closest(".srow"), body = $(".sbody", el), open = body.hidden;
-      if (open && !body.dataset.ready) { body.innerHTML = bookBody(byKey[el.dataset.book]); body.dataset.ready = "1"; }
+      if (open && !body.dataset.ready) { body.innerHTML = bookBody(byKey[el.dataset.book]); body.dataset.ready = "1"; $$(".tscroll", body).forEach(hint); }
       body.hidden = !open;
       el.classList.toggle("open", open);
       h.setAttribute("aria-expanded", open);

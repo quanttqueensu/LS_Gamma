@@ -26,6 +26,7 @@ RUN_BY = re.compile(r";\s*run by Claude at the PM's request")
 DAY = re.compile(r"(\d{4}-\d{2}-\d{2})")
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 MD = MarkdownIt("commonmark").enable("table")
+LINKS = re.compile(r"\s*·?\s*\[[^\]]*\]\([^)]*\)")  # markdown links in a status cell
 
 
 def topic_label(topic):
@@ -42,7 +43,7 @@ def table(text):
 
 
 def split_status(text):
-    word, _, rest = text.strip().partition(" ")
+    word, _, rest = LINKS.sub("", text).strip(" ·").partition(" ")
     rest = rest.strip()
     if rest.startswith("("):
         depth = 0
@@ -72,14 +73,20 @@ def link(href, base, files):
 
 def render(text, base, files):
     tokens = MD.parse(text)
-    for tok in tokens:
+    for i, tok in enumerate(tokens):
+        # short table cells stay on one line
+        if tok.type in ("td_open", "th_open") and len(tokens[i + 1].content) <= 22:
+            tok.attrJoin("class", "nb")
         for child in tok.children or []:
             if child.type == "link_open":
                 child.attrSet("href", link(child.attrGet("href"), base, files))
                 child.attrSet("target", "_blank")
             if child.type == "image":
                 child.attrSet("src", link(child.attrGet("src"), base, files))
-    return MD.renderer.render(tokens, MD.options, {})
+    html = MD.renderer.render(tokens, MD.options, {})
+    html = re.sub(r"−(?=[$\d])", "−\u2060", html)  # keep a minus with its number
+    # wide tables scroll inside their own box
+    return html.replace("<table>", '<div class="tscroll"><table>').replace("</table>", "</table></div>")
 
 
 def strip(text):

@@ -71,6 +71,7 @@ def repo(tmp_path, monkeypatch):
 def test_split_status():
     assert collect.split_status("failed") == ("failed", "")
     assert collect.split_status("passed (in-sample; x (y)). +$5k") == ("passed", "in-sample; x (y). +$5k")
+    assert collect.split_status("failed (std up) · [summary](summary.md) · [report](x.pdf)") == ("failed", "std up")
 
 
 def test_collect_card(repo):

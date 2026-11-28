@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="hub.css">
 </head>
 <body>
-<nav class="gs-nav is-over-hero" id="nav"><div class="gs-wrap">
+<a class="skip" href="#main">Skip to main content</a>
+<nav class="gs-nav is-over-hero" id="nav" aria-label="Sections"><div class="gs-wrap">
   <a class="gs-brand" href="#about"><img class="q-full q-dark" src="quantt-logo.png" alt="QUANTT" width="97" height="24"><img class="q-full q-light" src="quantt-logo-white.png" alt="" width="97" height="24" aria-hidden="true"><span class="sep" aria-hidden="true"></span><span class="brand-name">Long/Short Gamma R&amp;D</span></a>
   <div class="nav-links"><a href="#team">Team</a><a href="#week">This week</a><a href="#desk">Desk</a><a href="#experiments">Experiments</a><a href="#roadmap">Roadmap</a><a href="#library">Library</a><a class="nav-gh" id="repo" target="_blank" rel="noopener">GitHub</a></div>
   <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
@@ -24,7 +25,7 @@
 </div></div>
 </nav>
 
-
+<main id="main" tabindex="-1">
 <section class="hero" id="about"><div class="gs-wrap hero-body">
   <h1 class="hero-h1">Regime-switching gamma scalping.</h1>
   <p class="hero-lede">The L/S Gamma desk at QUANTT trades SPY options on a paper account. Every rule change is pre-registered and backtested first, and every result is published here, failures included.</p>
@@ -35,7 +36,15 @@
 
 <section class="gs-sec" id="how"><div class="gs-wrap"><div class="panel">
   <h2 class="gs-h2">How the desk trades.</h2>
-  <p class="about">Each morning we forecast how much SPY will actually move and compare it with the volatility priced into its options. When options are expensive against that forecast, we sell gamma: short options, delta-hedged with SPY shares, to collect the volatility risk premium. When they are cheap, we buy gamma: long options, delta-hedged so that large moves pay for the time decay. When the gap is small, we stay flat. The volatility regime picks the side, and the hedge keeps the bet on volatility rather than direction. Every change to the rules is tested first as a pre-registered experiment below.</p>
+  <div class="about">
+    <p>Each morning we forecast how much SPY will actually move and compare it with the volatility priced into its options.</p>
+    <dl class="rules">
+      <div><dt>Options are expensive</dt><dd>We sell gamma: short options, delta-hedged with SPY shares, to collect the volatility risk premium.</dd></div>
+      <div><dt>Options are cheap</dt><dd>We buy gamma: long options, delta-hedged so that large moves pay for the time decay.</dd></div>
+      <div><dt>The gap is small</dt><dd>We stay flat.</dd></div>
+    </dl>
+    <p>The volatility regime picks the side, and the hedge keeps the bet on volatility rather than direction. Every change to the rules is tested first as a pre-registered experiment below.</p>
+  </div>
 </div></div></section>
 
 <section class="gs-sec" id="team"><div class="gs-wrap">
@@ -44,14 +53,12 @@
 </div></section>
 
 <section class="gs-sec" id="week"><div class="gs-wrap">
-  <div class="gs-headrow"><h2 class="gs-h2">This week.</h2></div>
-  <p class="sec-meta gs-meta" id="week-meta"></p>
+  <div class="gs-headrow"><div class="head-text"><h2 class="gs-h2">This week.</h2><p class="sec-meta gs-meta" id="week-meta"></p></div></div>
   <div class="wstats" id="week-stats"></div>
 </div></section>
 
 <section class="gs-sec" id="desk" hidden><div class="gs-wrap">
-  <div class="gs-headrow"><h2 class="gs-h2">Live desk.</h2><a class="gs-pill gs-pill-ghost" id="to-strategies" href="#strategies" hidden>View live and shadow strategies</a></div>
-  <p class="sec-meta gs-meta" id="desk-meta"></p>
+  <div class="gs-headrow"><div class="head-text"><h2 class="gs-h2">Live desk.</h2><p class="sec-meta gs-meta" id="desk-meta"></p></div><a class="gs-pill gs-pill-ghost" id="to-strategies" href="#strategies" hidden>Live and shadow strategies <span aria-hidden="true">→</span></a></div>
   <div class="desk-stats" id="desk-stats"></div>
   <div class="gs-card desk-book"><h3 class="colh">Book P&amp;L</h3><p class="gs-meta book-note" id="book-note"></p><div id="book-chart"></div><div class="g-tip" id="b-tip" role="tooltip" hidden></div></div>
   <div class="desk-grid">
@@ -61,8 +68,8 @@
 </div></section>
 
 <section class="gs-sec first" id="strategies" hidden><div class="gs-wrap">
-  <div class="gs-headrow"><h2 class="gs-h2">Live and shadow strategies.</h2><div class="hacts"><span class="gs-tag" id="sh-tag"></span><a class="gs-pill gs-pill-ghost" href="#desk">← Live desk</a></div></div>
-  <p class="sec-meta gs-meta" id="sh-meta"></p>
+  <a class="back" href="#desk"><span aria-hidden="true">←</span> Live desk</a>
+  <div class="gs-headrow"><div class="head-text"><h2 class="gs-h2">Live and shadow strategies.</h2><p class="sec-meta gs-meta" id="sh-meta"></p></div><span class="gs-tag" id="sh-tag"></span></div>
   <div class="desk-stats" id="sh-stats"></div>
   <div class="gs-card desk-book"><h3 class="colh">Book P&amp;L</h3><p class="gs-meta book-note" id="sh-note"></p><div id="sh-chart"></div><div class="skey" id="sh-key"></div><div class="g-tip" id="s-tip" role="tooltip" hidden></div></div>
   <div class="gs-card sbooks"><div class="slabels" aria-hidden="true"><span>Book</span><span>Days</span><span>Trades</span><span>P&amp;L</span><span>Max DD</span><span>Now</span><span></span></div><div id="sh-books"></div></div>
@@ -103,6 +110,7 @@
   <p class="gs-meta lib-count" id="lib-count" aria-live="polite"></p>
   <div class="lib-docs" id="docs"></div>
 </div></section>
+</main>
 
 <footer class="gs-foot"><div class="gs-wrap">
   <div class="foot-top"><img class="foot-logo" src="quantt-logo-white.png" alt="QUANTT" width="97" height="24"><div class="foot-col"><a href="#team">Team</a><a href="#week">This week</a><a href="#desk">Live desk</a></div><div class="foot-col"><a href="#experiments">Experiments</a><a href="#roadmap">Roadmap</a><a href="#library">Library</a></div></div>

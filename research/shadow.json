@@ -1,5 +1,5 @@
 {
- "asof": "2026-11-27T11:01:24-05:00",
+ "asof": "2026-11-30T11:01:32-05:00",
  "start": "2026-09-26",
  "capital": 250000,
  "min_days": 60,
@@ -63,6 +63,11 @@
    "date": "2026-11-27",
    "ts": "2026-11-27T11:01:24-05:00",
    "folder": "2026-11-27/1100"
+  },
+  {
+   "date": "2026-11-30",
+   "ts": "2026-11-30T11:01:32-05:00",
+   "folder": "2026-11-30/1100"
   }
  ],
  "books": [
@@ -87,8 +92,8 @@
     "stress_budget": 0.0
    },
    "summary": {
-    "pnl": 3204.9604,
-    "max_dd": 180.1292,
+    "pnl": 2369.4695,
+    "max_dd": 971.5578,
     "trades": 2,
     "win_rate": 1.0,
     "skipped": 0,
@@ -96,9 +101,9 @@
     "no_delta": 0,
     "no_mark": 0,
     "opens": 3,
-    "hedges": 11,
-    "fees": 27.99,
-    "days": 12
+    "hedges": 12,
+    "fees": 28.99,
+    "days": 13
    },
    "book": [
     {
@@ -172,6 +177,12 @@
      "realized": 2730.8138,
      "open": 474.1465,
      "total": 3204.9604
+    },
+    {
+     "date": "2026-11-30",
+     "realized": 2730.8138,
+     "open": -361.3444,
+     "total": 2369.4695
     }
    ],
    "trades": [
@@ -250,16 +261,16 @@
     "qty": 5,
     "entry_price": 19.26,
     "entry_date": "2026-11-24",
-    "hedge_shares": -319,
-    "dte": 21,
-    "mark_ts": "2026-11-27T11:01:24-05:00",
-    "spot": 725.2161,
+    "hedge_shares": -349,
+    "dte": 18,
+    "mark_ts": "2026-11-30T11:01:32-05:00",
+    "spot": 730.5432,
     "premium": 9630.0,
     "stop": -4815.0,
     "take": null,
-    "option_pnl": 2330.0,
-    "hedge_pnl": -1847.0335,
-    "pnl": 482.9665
+    "option_pnl": 3195.0,
+    "hedge_pnl": -3546.5244,
+    "pnl": -351.5244
    },
    "signal": "long"
   },
@@ -295,7 +306,7 @@
     "opens": 1,
     "hedges": 4,
     "fees": 11.135,
-    "days": 12
+    "days": 13
    },
    "book": [
     {
@@ -366,6 +377,12 @@
     },
     {
      "date": "2026-11-27",
+     "realized": 274.9528,
+     "open": -2.47,
+     "total": 272.4828
+    },
+    {
+     "date": "2026-11-30",
      "realized": 274.9528,
      "open": -2.47,
      "total": 272.4828
@@ -424,8 +441,8 @@
     "stress_budget": 0.0
    },
    "summary": {
-    "pnl": 3204.9604,
-    "max_dd": 180.1292,
+    "pnl": 2369.4695,
+    "max_dd": 971.5578,
     "trades": 2,
     "win_rate": 1.0,
     "skipped": 0,
@@ -433,9 +450,9 @@
     "no_delta": 0,
     "no_mark": 0,
     "opens": 3,
-    "hedges": 11,
-    "fees": 27.99,
-    "days": 12
+    "hedges": 12,
+    "fees": 28.99,
+    "days": 13
    },
    "book": [
     {
@@ -509,6 +526,12 @@
      "realized": 2730.8138,
      "open": 474.1465,
      "total": 3204.9604
+    },
+    {
+     "date": "2026-11-30",
+     "realized": 2730.8138,
+     "open": -361.3444,
+     "total": 2369.4695
     }
    ],
    "trades": [
@@ -587,16 +610,16 @@
     "qty": 5,
     "entry_price": 19.26,
     "entry_date": "2026-11-24",
-    "hedge_shares": -319,
-    "dte": 21,
-    "mark_ts": "2026-11-27T11:01:24-05:00",
-    "spot": 725.2161,
+    "hedge_shares": -349,
+    "dte": 18,
+    "mark_ts": "2026-11-30T11:01:32-05:00",
+    "spot": 730.5432,
     "premium": 9630.0,
     "stop": -4815.0,
     "take": null,
-    "option_pnl": 2330.0,
-    "hedge_pnl": -1847.0335,
-    "pnl": 482.9665
+    "option_pnl": 3195.0,
+    "hedge_pnl": -3546.5244,
+    "pnl": -351.5244
    },
    "signal": "long"
   },
@@ -632,7 +655,7 @@
     "opens": 1,
     "hedges": 4,
     "fees": 11.135,
-    "days": 12
+    "days": 13
    },
    "book": [
     {
@@ -706,6 +729,12 @@
      "realized": 274.9528,
      "open": -2.47,
      "total": 272.4828
+    },
+    {
+     "date": "2026-11-30",
+     "realized": 274.9528,
+     "open": -2.47,
+     "total": 272.4828
     }
    ],
    "trades": [
@@ -761,7 +790,7 @@
     "stress_budget": 0.35
    },
    "summary": {
-    "pnl": -6869.7251,
+    "pnl": -6172.7896,
     "max_dd": 8608.3429,
     "trades": 1,
     "win_rate": 0.0,
@@ -770,9 +799,9 @@
     "no_delta": 0,
     "no_mark": 0,
     "opens": 2,
-    "hedges": 11,
-    "fees": 29.535,
-    "days": 12
+    "hedges": 12,
+    "fees": 30.535,
+    "days": 13
    },
    "book": [
     {
@@ -846,6 +875,12 @@
      "realized": -6823.5475,
      "open": -46.1776,
      "total": -6869.7251
+    },
+    {
+     "date": "2026-11-30",
+     "realized": -6823.5475,
+     "open": 650.7579,
+     "total": -6172.7896
     }
    ],
    "trades": [
@@ -898,16 +933,16 @@
     "qty": 11,
     "entry_price": 6.85,
     "entry_date": "2026-11-23",
-    "hedge_shares": -189,
-    "dte": 21,
-    "mark_ts": "2026-11-27T11:01:24-05:00",
-    "spot": 725.2161,
+    "hedge_shares": -140,
+    "dte": 18,
+    "mark_ts": "2026-11-30T11:01:32-05:00",
+    "spot": 730.5432,
     "premium": 7535.0,
     "stop": -7535.0,
     "take": 3767.5,
-    "option_pnl": 2541.0,
-    "hedge_pnl": -2571.1826,
-    "pnl": -30.1826
+    "option_pnl": 4246.0,
+    "hedge_pnl": -3578.2471,
+    "pnl": 667.7529
    },
    "signal": "short"
   },
@@ -932,7 +967,7 @@
     "stress_budget": 0.35
    },
    "summary": {
-    "pnl": -8473.9284,
+    "pnl": -7713.0365,
     "max_dd": 10369.6125,
     "trades": 1,
     "win_rate": 0.0,
@@ -941,9 +976,9 @@
     "no_delta": 0,
     "no_mark": 0,
     "opens": 2,
-    "hedges": 11,
-    "fees": 31.85,
-    "days": 12
+    "hedges": 12,
+    "fees": 32.85,
+    "days": 13
    },
    "book": [
     {
@@ -1017,6 +1052,12 @@
      "realized": -8426.7789,
      "open": -47.1495,
      "total": -8473.9284
+    },
+    {
+     "date": "2026-11-30",
+     "realized": -8426.7789,
+     "open": 713.7424,
+     "total": -7713.0365
     }
    ],
    "trades": [
@@ -1069,16 +1110,16 @@
     "qty": 11,
     "entry_price": 8.470000000000002,
     "entry_date": "2026-11-23",
-    "hedge_shares": -241,
-    "dte": 21,
-    "mark_ts": "2026-11-27T11:01:24-05:00",
-    "spot": 725.2161,
+    "hedge_shares": -185,
+    "dte": 18,
+    "mark_ts": "2026-11-30T11:01:32-05:00",
+    "spot": 730.5432,
     "premium": 9317.0,
     "stop": -9317.0,
     "take": 4658.5,
-    "option_pnl": 2920.5,
-    "hedge_pnl": -2950.1195,
-    "pnl": -29.6195
+    "option_pnl": 4966.5,
+    "hedge_pnl": -4234.2276,
+    "pnl": 732.2724
    },
    "signal": "short"
   },
@@ -1103,7 +1144,7 @@
     "stress_budget": 0.0
    },
    "summary": {
-    "pnl": -4709.0415,
+    "pnl": -4360.819,
     "max_dd": 5572.7721,
     "trades": 1,
     "win_rate": 0.0,
@@ -1112,9 +1153,9 @@
     "no_delta": 0,
     "no_mark": 0,
     "opens": 2,
-    "hedges": 11,
-    "fees": 21.14,
-    "days": 12
+    "hedges": 12,
+    "fees": 22.14,
+    "days": 13
    },
    "book": [
     {
@@ -1188,6 +1229,12 @@
      "realized": -4692.1282,
      "open": -16.9133,
      "total": -4709.0415
+    },
+    {
+     "date": "2026-11-30",
+     "realized": -4692.1282,
+     "open": 331.3092,
+     "total": -4360.819
     }
    ],
    "trades": [
@@ -1240,16 +1287,16 @@
     "qty": 5,
     "entry_price": 8.470000000000002,
     "entry_date": "2026-11-23",
-    "hedge_shares": -109,
-    "dte": 21,
-    "mark_ts": "2026-11-27T11:01:24-05:00",
-    "spot": 725.2161,
+    "hedge_shares": -84,
+    "dte": 18,
+    "mark_ts": "2026-11-30T11:01:32-05:00",
+    "spot": 730.5432,
     "premium": 4235.0,
     "stop": -4235.0,
     "take": 2117.5,
-    "option_pnl": 1327.5,
-    "hedge_pnl": -1333.3833,
-    "pnl": -5.8833
+    "option_pnl": 2257.5,
+    "hedge_pnl": -1914.1608,
+    "pnl": 343.3392
    },
    "signal": "short"
   },

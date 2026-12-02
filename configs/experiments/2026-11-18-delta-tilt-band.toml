@@ -1,0 +1,53 @@
+[experiment]
+name = "2026-11-18-delta-tilt-band"
+topic = "Deep_Hedging"
+owner = "Zach Glazer"
+
+# Synthetic study: no R2 data needed. Regime-switching Heston world, one 1-contract
+# ATM straddle held to expiry, delta hedged daily with a target BAND on net delta.
+
+[sim]
+seed = 20261118
+n_paths = 40000
+spot = 500.0
+dte_days = 21          # trading days from entry to expiry
+mult = 100             # shares per contract
+warmup_days = 10       # pre-entry days, for the rolling-vol regime detector
+vrp = 0.15             # option IV = sqrt(v) * (1 + vrp)
+kappa = 5.0            # CIR mean reversion of variance
+xi = 0.30              # vol of variance
+
+[costs]
+commission_option = 0.65   # per contract, per side, 2 legs
+commission_share = 0.005
+min_per_order = 1.0
+share_half_spread = 0.005  # $ per share (1x)
+
+[regimes]
+# daily transition probabilities
+p_calm_to_stress = 0.01
+p_stress_to_calm = 0.04
+calm_vol = 0.14
+stress_vol = 0.30
+
+[worlds.A_drift_leverage]
+mu_calm = 0.12
+mu_stress = -0.10
+rho = -0.7
+
+[worlds.B_null_leverage]   # control: zero drift in both regimes
+mu_calm = 0.0
+mu_stress = 0.0
+rho = -0.7
+
+[worlds.C_drift_noleverage]
+mu_calm = 0.12
+mu_stress = -0.10
+rho = 0.0
+
+[policy]
+width = 10             # band width in shares of net delta (primary; same for every banded policy)
+tilt = 10              # primary tilt: band [0, width] = "slightly above zero"
+detector_window = 10   # days of returns for rolling realized vol
+detector_threshold = 0.21  # annualized; above = "stress"
+sweep_centers = [-20, -10, 0, 10, 20]   # band centers for the tilt sweep (sensitivity)

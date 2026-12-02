@@ -1,0 +1,53 @@
+[experiment]
+name = "2026-11-18-min-var-delta"
+topic = "Deep_Hedging"
+owner = "Zach Glazer"
+
+# Step 1 of the delta-tilt follow-up: Hull-White (2017) minimum-variance delta.
+#   delta_MV = delta_BS + vega / (S * sqrt(T)) * (a + b*delta + c*delta^2)      [HW17 eq. as quoted in Keller-Ressel 2022, eq. 2]
+# a, b, c come from regressing the daily change in an option's implied vol on dS / (S*sqrt(T)) * (1, delta, delta^2).
+# This card validates the machinery on a surface with PLANTED coefficients. It says nothing about SPY.
+
+[sim]
+seed = 20261118
+days = 1500
+spot = 500.0
+spot_vol = 0.16
+expiry_every = 21          # trading days between expiries
+strike_step = 5.0
+base_iv = 0.16
+iv_kappa = 5.0             # mean reversion of each option's IV (per year)
+common_iv_sd = 0.010       # daily IV shock shared by every option
+idio_iv_sd = 0.003         # daily option-specific IV shock
+trading_days = 252
+
+[worlds.planted]
+a = -0.25
+b = 0.10
+c = 0.05
+
+[worlds.null]
+a = 0.0
+b = 0.0
+c = 0.0
+
+[estimate]
+dte_min = 5               # trading days, avoids 1/sqrt(T) blow-up
+dte_max = 30
+abs_log_moneyness = 0.10
+delta_min = 0.05          # call-equivalent delta
+delta_max = 0.95
+max_abs_div = 0.10        # drop daily IV changes larger than this (10 vol points)
+fit_days = 252            # rolling fit window for the out-of-sample test
+test_days = 63
+
+[desk]
+straddle_dte_days = 30    # calendar days, ATM, short 1 contract of each leg
+mult = 100
+
+[data]
+# real run (needs data/backtest/v1, built by lsgamma.history.build; not available on every machine)
+root = "data/backtest/v1"
+time = "1015"             # HHMM folder to read each day
+start = "2014-06-02"
+end = "2024-12-31"        # development window only; hold-out 2025-01-01 onward stays untouched
